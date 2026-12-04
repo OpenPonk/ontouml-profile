@@ -18,7 +18,10 @@ OntoUMLProfileFactoryTest >> testCachedProfileMatchesOwningPackage [
 		profile := OntoUMLProfileFactory profile.
 		self assert: profile implementationPackage equals: OntoUMLProfileFactory packageName asString.
 		self assert: profile implementationPrefix equals: 'OntoUML'.
-		self denyEmpty: profile ownedStereotype ] ensure: [ OntoUMLProfileFactory reset ]
+		self denyEmpty: profile ownedStereotypes.
+		self
+			assert: (profile ownedStereotypes allSatisfy: [ :each | each profile == profile ])
+			description: 'Every OntoUML stereotype must derive its owning profile' ] ensure: [ OntoUMLProfileFactory reset ]
 ]
 
 { #category : 'tests' }
