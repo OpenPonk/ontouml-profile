@@ -19,6 +19,12 @@ OntoUMLMemberOf >> base_Association: anAssociation [
 	(sharedGeneralizations at: #Meronymic) base_Association: anAssociation
 ]
 
+{ #category : 'initialization' }
+OntoUMLMemberOf >> configureCreatedElement: anAssociation [
+
+	self configureMeronymicAssociation: anAssociation aggregation: OPUMLAggregationKind shared
+]
+
 { #category : 'accessing - Meronymic' }
 OntoUMLMemberOf >> essential [
 	^ (sharedGeneralizations at: #Meronymic) essential

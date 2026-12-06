@@ -20,6 +20,12 @@ OntoUMLCategory >> base_Class: aClass [
 ]
 
 { #category : 'initialization' }
+OntoUMLCategory >> configureCreatedElement: aClass [
+
+	aClass isAbstract: true
+]
+
+{ #category : 'initialization' }
 OntoUMLCategory >> initializeDirectGeneralizations [
 	directGeneralizations := {
 		sharedGeneralizations at: #RigidMixin.

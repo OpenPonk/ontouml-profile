@@ -20,6 +20,12 @@ OntoUMLPhaseMixin >> base_Class: aClass [
 ]
 
 { #category : 'initialization' }
+OntoUMLPhaseMixin >> configureCreatedElement: aClass [
+
+	aClass isAbstract: true
+]
+
+{ #category : 'initialization' }
 OntoUMLPhaseMixin >> initializeDirectGeneralizations [
 	directGeneralizations := {
 		sharedGeneralizations at: #AntiRigidMixin.

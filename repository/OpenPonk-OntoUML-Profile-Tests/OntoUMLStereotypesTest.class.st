@@ -34,6 +34,54 @@ OntoUMLStereotypesTest >> testAllStereotypesInstantiateAndResolveMetaClass [
 ]
 
 { #category : 'tests' }
+OntoUMLStereotypesTest >> testConfigureCreatedElementSetsDefaultsForMeronymicsAndNonSortals [
+
+	| emptyAssociation |
+	{
+		(OntoUMLComponentOf -> OPUMLAggregationKind composite).
+		(OntoUMLSubQuantityOf -> OPUMLAggregationKind composite).
+		(OntoUMLMemberOf -> OPUMLAggregationKind shared).
+		(OntoUMLSubCollectionOf -> OPUMLAggregationKind shared) } do: [ :pair |
+			| association |
+			association := OPUMLAssociation new.
+			OPUMLProperty new
+				owningAssociation: association;
+				type: (OPUMLClass new name: 'Whole').
+			OPUMLProperty new
+				owningAssociation: association;
+				type: (OPUMLClass new name: 'Part').
+			association memberEnds addAll: association ownedEnds.
+			pair key new configureCreatedElement: association.
+			self assert: association memberEnds first aggregation equals: OPUMLAggregationKind none.
+			self assert: association memberEnds second aggregation equals: pair value ].
+
+	emptyAssociation := OPUMLAssociation new.
+	OntoUMLComponentOf new configureCreatedElement: emptyAssociation.
+	self assertEmpty: emptyAssociation memberEnds.
+
+	{
+		OntoUMLCategory.
+		OntoUMLMixin.
+		OntoUMLRoleMixin.
+		OntoUMLPhaseMixin } do: [ :nonSortalClass |
+			| umlClass |
+			umlClass := OPUMLClass new name: nonSortalClass name.
+			nonSortalClass new configureCreatedElement: umlClass.
+			self assert: umlClass isAbstract description: nonSortalClass name , ' must default to abstract' ].
+
+	{
+		OntoUMLKind.
+		OntoUMLSubKind.
+		OntoUMLPhase.
+		OntoUMLRole.
+		OntoUMLRelator } do: [ :concreteStereotypeClass |
+			| umlClass |
+			umlClass := OPUMLClass new name: concreteStereotypeClass name.
+			concreteStereotypeClass new configureCreatedElement: umlClass.
+			self deny: umlClass isAbstract description: concreteStereotypeClass name , ' must remain concrete' ]
+]
+
+{ #category : 'tests' }
 OntoUMLStereotypesTest >> testMeronymicStereotypesModalPropertiesRoundtrip [
 
 	| meronymicClasses |

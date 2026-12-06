@@ -9,6 +9,12 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'initialization' }
+OntoUMLElement >> configureMeronymicAssociation: anAssociation aggregation: anAggregationKind [
+
+	anAssociation memberEnds size >= 2 ifTrue: [ anAssociation memberEnds second aggregation: anAggregationKind ]
+]
+
 { #category : 'accessing' }
 OntoUMLElement >> umlClassName [
 	^ self className withoutPrefix: 'OntoUML'

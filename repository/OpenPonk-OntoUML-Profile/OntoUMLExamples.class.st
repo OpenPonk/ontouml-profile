@@ -113,68 +113,59 @@ OntoUMLExamples >> associationFrom: leftSide to: rightSide [
 
 { #category : 'examples' }
 OntoUMLExamples >> bloodDonation [
-	| model profile applyStereotype createAssociation classesDictionary generalizationHealthy generalizationDeferred generalizationSet generalizationDonorRole generalizationNurseRole rolesGeneralizationSet |
+
+	| model profile applyStereotype createAssociation classesDictionary generalizationHealthy generalizationDeferred generalizationSet generalizationDonorRole generalizationNurseRole rolesGeneralizationSet donatesWithAssociation |
 	model := self emptyModel name: 'Blood Donation'.
 	profile := self profile.
 	classesDictionary := Dictionary new.
 	applyStereotype := [ :element :stereotypeName |
-		| stereotypeClass |
-		stereotypeClass := (profile ownedStereotype detect: [ :eachStereotype | eachStereotype name = stereotypeName ]) implementationClass.
-		element applyStereotype: stereotypeClass new ].
+		                   | stereotypeClass |
+		                   stereotypeClass := (profile ownedStereotype detect: [ :eachStereotype | eachStereotype name = stereotypeName ])
+			                                      implementationClass.
+		                   element applyStereotype: stereotypeClass new ].
 	createAssociation := [ :sourceElement :targetElement :stereotypeName :associationName |
-		| association |
-		association := OPUMLAssociation new name: associationName.
-		OPUMLProperty new
-			name: '';
-			lowerValue: (OPUMLLiteralInteger new value: 1);
-			upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
-			owningAssociation: association;
-			type: sourceElement.
-		OPUMLProperty new
-			name: '';
-			lowerValue: (OPUMLLiteralInteger new value: 1);
-			upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
-			owningAssociation: association;
-			type: targetElement.
-		association memberEnds addAll: association ownedEnds.
-		model packagedElements add: association.
-		applyStereotype value: association value: stereotypeName.
-		association ].
-	#(
-		('PhysicalEntity' 'Category')
-		('InsuredEntity' 'Mixin')
-		('ClinicalClient' 'RoleMixin')
-		('EligibleEntity' 'PhaseMixin')
-		('Person' 'Kind')
-		('FemalePerson' 'SubKind')
-		('HealthyPerson' 'Phase')
-		('DeferredPerson' 'Phase')
-		('BloodDonor' 'Role')
-		('Nurse' 'Role')
-		('AssignedDonationKit' 'Role')
-		('MedicalStaff' 'Collective')
-		('MobileDriveUnit' 'Collective')
-		('WholeBlood' 'Quantity')
-		('BloodPlasma' 'Quantity')
-		('BloodBag' 'Kind')
-		('DonationKit' 'Kind')
-		('BloodDonation' 'Relator')
-		('BloodType' 'Mode')
-		('HemoglobinLevel' 'Quality')
-	) do: [ :nameStereotypePair |
-		| classElement |
-		classElement := OPUMLClass new name: nameStereotypePair first.
-		applyStereotype value: classElement value: nameStereotypePair second.
-		model packagedElements add: classElement.
-		classesDictionary at: nameStereotypePair first put: classElement ].
+		                     | association |
+		                     association := OPUMLAssociation new name: associationName.
+		                     OPUMLProperty new
+			                     name: '';
+			                     lowerValue: (OPUMLLiteralInteger new value: 1);
+			                     upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
+			                     owningAssociation: association;
+			                     type: sourceElement.
+		                     OPUMLProperty new
+			                     name: '';
+			                     lowerValue: (OPUMLLiteralInteger new value: 1);
+			                     upperValue: (OPUMLLiteralUnlimitedNatural new value: 1);
+			                     owningAssociation: association;
+			                     type: targetElement.
+		                     association memberEnds addAll: association ownedEnds.
+		                     model packagedElements add: association.
+		                     applyStereotype value: association value: stereotypeName.
+		                     association ].
+	#( #( 'PhysicalEntity' 'Category' ) #( 'InsuredEntity' 'Mixin' ) #( 'ClinicalClient' 'RoleMixin' )
+	   #( 'EligibleEntity' 'PhaseMixin' ) #( 'Person' 'Kind' ) #( 'FemalePerson' 'SubKind' ) #( 'HealthyPerson' 'Phase' )
+	   #( 'DeferredPerson' 'Phase' ) #( 'BloodDonor' 'Role' ) #( 'Nurse' 'Role' ) #( 'AssignedDonationKit' 'Role' )
+	   #( 'MedicalStaff' 'Collective' ) #( 'MobileDriveUnit' 'Collective' ) #( 'WholeBlood' 'Quantity' ) #( 'BloodPlasma'
+	      'Quantity' ) #( 'BloodBag' 'Kind' ) #( 'DonationKit' 'Kind' ) #( 'BloodDonation' 'Relator' ) #( 'BloodType' 'Mode' )
+	   #( 'HemoglobinLevel' 'Quality' ) ) do: [ :nameStereotypePair |
+			| classElement |
+			classElement := OPUMLClass new name: nameStereotypePair first.
+			applyStereotype value: classElement value: nameStereotypePair second.
+			(#( 'Category' 'Mixin' 'RoleMixin' 'PhaseMixin' ) includes: nameStereotypePair second) ifTrue: [ classElement isAbstract: true ].
+			model packagedElements add: classElement.
+			classesDictionary at: nameStereotypePair first put: classElement ].
 
 	self generalizationFrom: (classesDictionary at: 'FemalePerson') to: (classesDictionary at: 'Person').
-	generalizationDonorRole := self generalizationFrom: (classesDictionary at: 'BloodDonor') to: (classesDictionary at: 'HealthyPerson').
+	generalizationDonorRole := self
+		                           generalizationFrom: (classesDictionary at: 'BloodDonor')
+		                           to: (classesDictionary at: 'HealthyPerson').
 	generalizationNurseRole := self generalizationFrom: (classesDictionary at: 'Nurse') to: (classesDictionary at: 'HealthyPerson').
-	rolesGeneralizationSet := (self generalizationSetOn: { generalizationDonorRole . generalizationNurseRole })
-		name: 'gsDonationRoles';
-		isDisjoint: true;
-		isCovering: false.
+	rolesGeneralizationSet := (self generalizationSetOn: {
+				                           generalizationDonorRole.
+				                           generalizationNurseRole })
+		                          name: 'gsDonationRoles';
+		                          isDisjoint: true;
+		                          isCovering: false.
 	model packagedElements add: rolesGeneralizationSet.
 	self generalizationFrom: (classesDictionary at: 'BloodDonor') to: (classesDictionary at: 'ClinicalClient').
 	self generalizationFrom: (classesDictionary at: 'AssignedDonationKit') to: (classesDictionary at: 'DonationKit').
@@ -187,26 +178,78 @@ OntoUMLExamples >> bloodDonation [
 	self generalizationFrom: (classesDictionary at: 'DeferredPerson') to: (classesDictionary at: 'InsuredEntity').
 	generalizationHealthy := self generalizationFrom: (classesDictionary at: 'HealthyPerson') to: (classesDictionary at: 'Person').
 	generalizationDeferred := self generalizationFrom: (classesDictionary at: 'DeferredPerson') to: (classesDictionary at: 'Person').
-	generalizationSet := (self generalizationSetOn: { generalizationHealthy . generalizationDeferred })
-		name: 'gsDonorPhases';
-		isDisjoint: true;
-		isCovering: true.
+	generalizationSet := (self generalizationSetOn: {
+				                      generalizationHealthy.
+				                      generalizationDeferred })
+		                     name: 'gsDonorPhases';
+		                     isDisjoint: true;
+		                     isCovering: true.
 	model packagedElements add: generalizationSet.
 
-	createAssociation value: (classesDictionary at: 'BloodDonation') value: (classesDictionary at: 'BloodDonor') value: 'Mediation' value: 'medDonor'.
-	createAssociation value: (classesDictionary at: 'BloodDonation') value: (classesDictionary at: 'Nurse') value: 'Mediation' value: 'medNurse'.
-	createAssociation value: (classesDictionary at: 'BloodDonor') value: (classesDictionary at: 'Nurse') value: 'Material' value: 'donatesWith'.
-	createAssociation value: (classesDictionary at: 'Person') value: (classesDictionary at: 'HemoglobinLevel') value: 'Characterization' value: 'charHemoglobin'.
-	createAssociation value: (classesDictionary at: 'Person') value: (classesDictionary at: 'BloodType') value: 'Characterization' value: 'charBloodType'.
-	createAssociation value: (classesDictionary at: 'MedicalStaff') value: (classesDictionary at: 'Nurse') value: 'MemberOf' value: 'staffMember'.
-	createAssociation value: (classesDictionary at: 'MedicalStaff') value: (classesDictionary at: 'MobileDriveUnit') value: 'SubCollectionOf' value: 'subStaff'.
-	createAssociation value: (classesDictionary at: 'WholeBlood') value: (classesDictionary at: 'BloodPlasma') value: 'SubQuantityOf' value: 'plasmaFraction'.
-	createAssociation value: (classesDictionary at: 'BloodBag') value: (classesDictionary at: 'WholeBlood') value: 'Containment' value: 'containedBlood'.
-	(createAssociation value: (classesDictionary at: 'AssignedDonationKit') value: (classesDictionary at: 'BloodBag') value: 'ComponentOf' value: 'kitBag')
-		appliedStereotypes first
-			essential: true;
-			inseparable: true.
-	createAssociation value: (classesDictionary at: 'HealthyPerson') value: (classesDictionary at: 'DeferredPerson') value: 'DomainFormal' value: 'isCompatibleDonor'.
+	createAssociation
+		value: (classesDictionary at: 'BloodDonation')
+		value: (classesDictionary at: 'BloodDonor')
+		value: 'Mediation'
+		value: 'medDonor'.
+	createAssociation
+		value: (classesDictionary at: 'BloodDonation')
+		value: (classesDictionary at: 'Nurse')
+		value: 'Mediation'
+		value: 'medNurse'.
+	donatesWithAssociation := createAssociation
+		                          value: (classesDictionary at: 'BloodDonor')
+		                          value: (classesDictionary at: 'Nurse')
+		                          value: 'Material'
+		                          value: 'donatesWith'.
+	createAssociation
+		value: (classesDictionary at: 'BloodDonation')
+		value: donatesWithAssociation
+		value: 'Derivation'
+		value: 'derivDonation'.
+	createAssociation
+		value: (classesDictionary at: 'Person')
+		value: (classesDictionary at: 'HemoglobinLevel')
+		value: 'Characterization'
+		value: 'charHemoglobin'.
+	createAssociation
+		value: (classesDictionary at: 'Person')
+		value: (classesDictionary at: 'BloodType')
+		value: 'Characterization'
+		value: 'charBloodType'.
+	(createAssociation
+		 value: (classesDictionary at: 'MedicalStaff')
+		 value: (classesDictionary at: 'Nurse')
+		 value: 'MemberOf'
+		 value: 'staffMember') memberEnds second aggregation: OPUMLAggregationKind shared.
+	(createAssociation
+		 value: (classesDictionary at: 'MedicalStaff')
+		 value: (classesDictionary at: 'MobileDriveUnit')
+		 value: 'SubCollectionOf'
+		 value: 'subStaff') memberEnds second aggregation: OPUMLAggregationKind shared.
+	(createAssociation
+		 value: (classesDictionary at: 'WholeBlood')
+		 value: (classesDictionary at: 'BloodPlasma')
+		 value: 'SubQuantityOf'
+		 value: 'plasmaFraction') memberEnds second aggregation: OPUMLAggregationKind composite.
+	createAssociation
+		value: (classesDictionary at: 'BloodBag')
+		value: (classesDictionary at: 'WholeBlood')
+		value: 'Containment'
+		value: 'containedBlood'.
+	(createAssociation
+		 value: (classesDictionary at: 'AssignedDonationKit')
+		 value: (classesDictionary at: 'BloodBag')
+		 value: 'ComponentOf'
+		 value: 'kitBag') in: [ :kitBagAssociation |
+			kitBagAssociation memberEnds second aggregation: OPUMLAggregationKind composite.
+			kitBagAssociation appliedStereotypes first
+				essential: true;
+				inseparable: true ].
+	createAssociation
+		value: (classesDictionary at: 'HealthyPerson')
+		value: (classesDictionary at: 'DeferredPerson')
+		value: 'DomainFormal'
+		value: 'isCompatibleDonor'.
 	^ model
 ]
 
