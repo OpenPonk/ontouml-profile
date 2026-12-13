@@ -12,7 +12,7 @@ Class {
 { #category : 'accessing - icons' }
 OntoUMLIcons class >> ontoumlIcon [
 
-	^ Form fromBinaryStream: self ontoumlIconContents base64Decoded asByteArray readStream
+	^ self darkColoredIconAt: #ontoumlIcon fromContents: self ontoumlIconContents
 ]
 
 { #category : 'private - contents' }

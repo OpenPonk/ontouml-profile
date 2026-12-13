@@ -16,7 +16,8 @@ OntoUMLPlugin class >> defaultProfiles [
 
 { #category : 'settings' }
 OntoUMLPlugin class >> openNotationStyleEditor [
-	(OPNotationStylePresenter forPlugin: self new) open
+
+	^ OPNotationStylePresenter openForPlugin: self new
 ]
 
 { #category : 'accessing' }

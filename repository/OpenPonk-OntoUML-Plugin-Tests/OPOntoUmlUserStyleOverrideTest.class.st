@@ -45,6 +45,28 @@ OPOntoUmlUserStyleOverrideTest >> tearDown [
 ]
 
 { #category : 'tests' }
+OPOntoUmlUserStyleOverrideTest >> testUserOverrideRemainsCanonicalAndAdaptsOnDarkCanvas [
+
+	| canvas darkTheme |
+	canvas := RSCanvas new.
+	darkTheme := OPDiagramTheme dark.
+	OPDiagramTheme use: OPDiagramTheme light during: [
+			shape renderIn: canvas.
+			self assert: shape fillColor equals: Color red.
+			self assert: shape roassalShape color equals: Color red ].
+
+	OPDiagramTheme use: darkTheme during: [
+			shape updateRenderFromTheme.
+			self assert: shape fillColor equals: Color red.
+			self assert: shape roassalShape color equals: (darkTheme adaptFillColor: Color red).
+			self deny: shape roassalShape color equals: Color red ].
+
+	OPDiagramTheme use: OPDiagramTheme light during: [
+			shape updateRenderFromTheme.
+			self assert: shape roassalShape color equals: Color red ]
+]
+
+{ #category : 'tests' }
 OPOntoUmlUserStyleOverrideTest >> testUserOverrideTakesPrecedenceOverBuiltInDefault [
 	"User override (Color red) must override NEMO default pastel green for Kind"
 	self assert: shape fillColor equals: Color red

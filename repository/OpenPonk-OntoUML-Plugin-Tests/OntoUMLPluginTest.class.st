@@ -103,15 +103,22 @@ OntoUMLPluginTest >> testOntoUMLPaletteExposesAllConcreteStereotypesWithProperDe
 { #category : 'tests' }
 OntoUMLPluginTest >> testOpenNotationStyleEditorOpensAndClosesWindow [
 
-	| windowsBefore newWindows |
+	| testApplication windowsBefore window newWindows |
+	testApplication := OPApplication new.
 	windowsBefore := (self currentWorld submorphs select: [ :morph | morph isSystemWindow ]) asIdentitySet.
+	window := nil.
 	[
-		OntoUMLPlugin openNotationStyleEditor.
-		newWindows := self currentWorld submorphs select: [ :morph | morph isSystemWindow and: [ (windowsBefore includes: morph) not ] ].
-		self assert: newWindows size equals: 1 ] ensure: [
+		OPApplication use: testApplication during: [
+				window := OntoUMLPlugin openNotationStyleEditor.
+				self assert: window isOpen description: 'Notation style editor window must be open'.
+				self assert: window presenter application identicalTo: testApplication.
+				newWindows := self currentWorld submorphs select: [ :morph |
+					              morph isSystemWindow and: [ (windowsBefore includes: morph) not ] ].
+				self assert: newWindows size equals: 1 ] ] ensure: [
+			window ifNotNil: [ window close ].
 			self currentWorld submorphs
 				select: [ :morph | morph isSystemWindow and: [ (windowsBefore includes: morph) not ] ]
-				thenDo: [ :window | window delete ] ]
+				thenDo: [ :eachWindow | eachWindow delete ] ]
 ]
 
 { #category : 'tests' }

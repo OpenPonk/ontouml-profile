@@ -15,6 +15,60 @@ Class {
 	#tag : 'Plugin'
 }
 
+{ #category : 'helpers' }
+OPOntoUmlDiagramStyleTest >> assertDarkThemeAdaptationOf: aShape named: categoryName canonicalColor: canonicalColor in: darkTheme [
+
+	^ OPDiagramTheme use: darkTheme during: [
+			  | renderedDark contrast |
+			  aShape updateRenderFromTheme.
+			  renderedDark := aShape roassalShape color.
+			  self assert: renderedDark equals: (darkTheme adaptFillColor: canonicalColor).
+			  self assert: aShape fillColor equals: canonicalColor.
+			  contrast := darkTheme contrastRatioBetween: darkTheme textColor and: renderedDark.
+			  self assert: contrast >= 4.5 description: (String streamContents: [ :stream |
+						   stream nextPutAll: 'OntoUML '.
+						   stream nextPutAll: categoryName.
+						   stream nextPutAll: ' dark fill must achieve WCAG >= 4.5 contrast against textColor' ]).
+			  canonicalColor hslSaturation > 0.02
+				  ifTrue: [ self assert: renderedDark hue closeTo: canonicalColor hue precision: 2.0 ]
+				  ifFalse: [
+						  self assert: renderedDark hslSaturation <= 0.02 description: (String streamContents: [ :stream |
+									   stream nextPutAll: 'Achromatic OntoUML '.
+									   stream nextPutAll: categoryName.
+									   stream nextPutAll: ' must remain neutral in dark mode' ]) ].
+			  renderedDark ]
+]
+
+{ #category : 'helpers' }
+OPOntoUmlDiagramStyleTest >> classShapeNamed: aName withStereotype: aStereotype [
+
+	| element |
+	element := OPUMLClass new
+		           name: aName;
+		           applyStereotype: aStereotype;
+		           yourself.
+	^ OPUmlClassShape in: diagram forModelElement: element
+]
+
+{ #category : 'helpers' }
+OPOntoUmlDiagramStyleTest >> nineStereotypeCategoryShapes [
+
+	^ {
+		  ('Kind' -> (self classShapeNamed: 'KindClass' withStereotype: OntoUMLKind new)).
+		  ('Collective' -> (self classShapeNamed: 'CollectiveClass' withStereotype: OntoUMLCollective new)).
+		  ('Role' -> (self classShapeNamed: 'RoleClass' withStereotype: OntoUMLRole new)).
+		  ('Phase' -> (self classShapeNamed: 'PhaseClass' withStereotype: OntoUMLPhase new)).
+		  ('Relator' -> (self classShapeNamed: 'RelatorClass' withStereotype: OntoUMLRelator new)).
+		  ('Category' -> (self classShapeNamed: 'CategoryClass' withStereotype: OntoUMLCategory new)).
+		  ('RoleMixin' -> (self classShapeNamed: 'RoleMixinClass' withStereotype: OntoUMLRoleMixin new)).
+		  ('Datatype' -> (OPUmlClassShape in: diagram forModelElement: (OPUMLDataType new
+				     name: 'ValueType';
+				     yourself))).
+		  ('Enumeration' -> (OPUmlEnumerationShape in: diagram forModelElement: (OPUMLEnumeration new
+				     name: 'ColorEnum';
+				     yourself))) }
+]
+
 { #category : 'running' }
 OPOntoUmlDiagramStyleTest >> setUp [
 	super setUp.
@@ -32,6 +86,45 @@ OPOntoUmlDiagramStyleTest >> tearDown [
 	diagram := nil.
 	ontoModel := nil.
 	super tearDown
+]
+
+{ #category : 'tests' }
+OPOntoUmlDiagramStyleTest >> testAllNineStereotypeCategoriesAdaptInDarkThemeWithWcagContrastAndDistinctColors [
+
+	| sheet canvas darkTheme darkBlueTheme darkHexStrings |
+	sheet := OntoUMLPlugin new defaultStyleSheet.
+	canvas := RSCanvas new.
+	darkTheme := OPDiagramTheme forUITheme: PharoDarkTheme new.
+	darkBlueTheme := OPDiagramTheme forUITheme: DarkBlueTheme new.
+
+	darkHexStrings := self nineStereotypeCategoryShapes collect: [ :entry |
+			                  | categoryName categoryShape canonicalColor renderedDark |
+			                  categoryName := entry key.
+			                  categoryShape := entry value.
+			                  canonicalColor := (sheet ruleForType: categoryName) at: #fillColor.
+
+			                  OPDiagramTheme use: OPDiagramTheme light during: [
+					                  categoryShape renderIn: canvas.
+					                  self assert: categoryShape fillColor equals: canonicalColor.
+					                  self assert: categoryShape roassalShape color equals: canonicalColor ].
+
+			                  renderedDark := self
+				                                  assertDarkThemeAdaptationOf: categoryShape
+				                                  named: categoryName
+				                                  canonicalColor: canonicalColor
+				                                  in: darkTheme.
+			                  self
+				                  assertDarkThemeAdaptationOf: categoryShape
+				                  named: categoryName
+				                  canonicalColor: canonicalColor
+				                  in: darkBlueTheme.
+
+			                  OPDiagramTheme use: OPDiagramTheme light during: [
+					                  categoryShape updateRenderFromTheme.
+					                  self assert: categoryShape roassalShape color equals: canonicalColor ].
+			                  renderedDark asHexString ].
+
+	self assert: darkHexStrings asSet size equals: 9
 ]
 
 { #category : 'tests' }
