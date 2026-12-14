@@ -112,6 +112,39 @@ OntoUMLIconsTest >> testOntoumlIconCachesPerThemeAndAdaptsInDarkThemes [
 ]
 
 { #category : 'tests' }
+OntoUMLIconsTest >> testOntoumlIconProvidesHiDpiFormSetAndScalingCanvasMapping [
+
+	| mapping |
+	mapping := ScalingCanvas classPool at: #FormMapping.
+	{
+		PharoLightTheme new.
+		PharoDarkTheme new } do: [ :theme |
+			OPIconThemeAdapter useUITheme: theme during: [
+					| icon1x formSet icon2x |
+					OPIcons resetIcons.
+					icon1x := OntoUMLIcons ontoumlIcon.
+					formSet := OntoUMLIcons formSetAt: #ontoumlIcon ifAbsent: [ nil ].
+					self assert: formSet isNotNil description: 'OntoUML icon must be cached as a FormSet'.
+					self assertCollection: (formSet forms collect: #extent) hasSameElements: {
+							(16 @ 16).
+							(32 @ 32) }.
+					icon2x := formSet forms detect: [ :each | each extent = (32 @ 32) ].
+					self assert: icon1x identicalTo: formSet asForm.
+					self assert: (mapping at: icon1x ifAbsent: [ nil ]) identicalTo: icon2x.
+					self assert: (self whiteMatteHaloPixelCountOf: icon1x) equals: 0.
+					self assert: (self whiteMatteHaloPixelCountOf: icon2x) equals: 0.
+					theme = PharoDarkTheme new ifTrue: [
+							self assert: (self darkOpaquePixelCountOf: icon2x) equals: 0.
+							self
+								assert: (self averageOpaqueLuminanceOf: icon2x) > 0.48
+								description: '2x dark OntoUML icon must remain clearly visible on dark backgrounds' ].
+					OPIcons resetIcons.
+					self
+						deny: (mapping includesKey: icon1x)
+						description: 'resetIcons must unregister OntoUML icon from ScalingCanvas FormMapping' ] ]
+]
+
+{ #category : 'tests' }
 OntoUMLIconsTest >> testOntoumlIconResolvesThroughIconProvider [
 
 	| provider |
@@ -125,4 +158,24 @@ OntoUMLIconsTest >> testOntoumlIconResolvesThroughIconProvider [
 			self assert: resolvedIcon isForm description: 'OPIconProvider must resolve #ontoumlIcon'.
 			self assert: resolvedIcon identicalTo: OntoUMLIcons ontoumlIcon.
 			self assert: (self darkOpaquePixelCountOf: resolvedIcon) equals: 0 ]
+]
+
+{ #category : 'helpers' }
+OntoUMLIconsTest >> whiteMatteHaloPixelCountOf: aForm [
+
+	| form32 bits haloCount |
+	form32 := aForm asFormOfDepth: 32.
+	form32 unhibernate.
+	bits := form32 bits.
+	haloCount := 0.
+	1 to: bits size do: [ :index |
+			| pixel alpha red green blue |
+			pixel := bits at: index.
+			alpha := pixel bitShift: -24.
+			(alpha between: 1 and: 220) ifTrue: [
+					red := (pixel bitShift: -16) bitAnd: 255.
+					green := (pixel bitShift: -8) bitAnd: 255.
+					blue := pixel bitAnd: 255.
+					(red > 240 and: [ green > 240 and: [ blue > 240 ] ]) ifTrue: [ haloCount := haloCount + 1 ] ] ].
+	^ haloCount
 ]
