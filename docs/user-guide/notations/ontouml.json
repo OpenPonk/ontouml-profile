@@ -1,0 +1,9 @@
+{
+    "id":  "ontouml",
+    "title":  "OntoUML UFO-A",
+    "file":  "notations/ontouml.md",
+    "pluginClass":  "OntoUMLPlugin",
+    "parent":  "notations",
+    "order":  20,
+    "description":  "Conceptual modeling with UFO-A stereotypes, verification rules, anti-pattern detection, pattern wizards, and UML transformation."
+}
