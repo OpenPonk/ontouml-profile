@@ -6,7 +6,7 @@
 
 ## Palette and Stereotypes
 
-OntoUML includes all standard [UML Class Editor](uml-class.md) tools and shortcuts (`C`, `A`, `O`, `S`, `G`), plus dedicated OntoUML stereotype tools at the bottom of the palette:
+OntoUML includes all standard [UML Class Editor](uml-class.md) tools, shortcuts (`C`, `A`, `O`, `S`, `G`), and quick-create adornments, plus dedicated OntoUML stereotype tools at the bottom of the palette:
 
 - **Class stereotypes (13):** `Kind`, `SubKind`, `Phase`, `Role`, `Collective`, `Quantity`, `Relator`, `Mode`, `Quality`, `Category`, `Mixin`, `PhaseMixin`, `RoleMixin`.
 - **Relationship stereotypes (10):** `Mediation`, `Characterization`, `Derivation`, `Material`, `DomainFormal`, `ComponentOf`, `MemberOf`, `Containment`, `SubCollectionOf`, `SubQuantityOf`.
